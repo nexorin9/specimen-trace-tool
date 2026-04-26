@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .header .time {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .summary-card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .summary-card .value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .summary-card.total .value { color: #333; }
+        .summary-card.critical .value { color: #dc3545; }
+        .summary-card.high .value { color: #fd7e14; }
+        .summary-card.medium .value { color: #ffc107; }
+        .summary-card.low .value { color: #28a745; }
+        .section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        .severity-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .severity-critical { background: #dc3545; color: white; }
+        .severity-high { background: #fd7e14; color: white; }
+        .severity-medium { background: #ffc107; color: #333; }
+        .severity-low { background: #28a745; color: white; }
+        .issue-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .issue-table th,
+        .issue-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .issue-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+        .issue-table tr:hover {
+            background: #f8f9fa;
+        }
+        .recommendations {
+            list-style: none;
+        }
+        .recommendations li {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        .phase-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            background: #e9ecef;
+            color: #495057;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+        .no-issues {
+            text-align: center;
+            padding: 40px;
+            color: #28a745;
+        }
+        .no-issues .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ title }}</h1>
+            <div class="time">生成时间: {{ generated_time }}</div>
+        </div>
+
+        <div class="summary">
+            <div class="summary-card total">
+                <h3>标本总数</h3>
+                <div class="value">{{ total_specimens }}</div>
+            </div>
+            <div class="summary-card critical">
+                <h3>严重问题</h3>
+                <div class="value">{{ critical_count }}</div>
+            </div>
+            <div class="summary-card high">
+                <h3>高风险问题</h3>
+                <div class="value">{{ high_count }}</div>
+            </div>
+            <div class="summary-card medium">
+                <h3>中风险问题</h3>
+                <div class="value">{{ medium_count }}</div>
+            </div>
+            <div class="summary-card low">
+                <h3>低风险问题</h3>
+                <div class="value">{{ low_count }}</div>
+            </div>
+        </div>
+
+        {% if issues %}
+        <div class="section">
+            <h2>问题列表 (共 {{ issues|length }} 条)</h2>
+            <table class="issue-table">
+                <thead>
+                    <tr>
+                        <th>问题编号</th>
+                        <th>标本编号</th>
+                        <th>问题类型</th>
+                        <th>严重程度</th>
+                        <th>检测阶段</th>
+                        <th>问题描述</th>
+                        <th>来源系统</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in issues %}
+                    <tr>
+                        <td><code>{{ issue.issue_id }}</code></td>
+                        <td><code>{{ issue.specimen_id }}</code></td>
+                        <td>{{ issue.issue_type }}</td>
+                        <td>
+                            <span class="severity-badge severity-{{ issue.severity }}">
+                                {% if issue.severity == 'critical' %}严重
+                                {% elif issue.severity == 'high' %}高风险
+                                {% elif issue.severity == 'medium' %}中风险
+                                {% elif issue.severity == 'low' %}低风险
+                                {% else %}无异常{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="phase-badge">
+                                {% if issue.phase == 'set_operation' %}集合运算
+                                {% elif issue.phase == 'state_machine' %}状态机
+                                {% elif issue.phase == 'time_sequence' %}时间序
+                                {% elif issue.phase == 'project_validation' %}项目验证
+                                {% else %}{{ issue.phase }}{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ issue.description }}</td>
+                        <td>{{ issue.source_systems | join(', ') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="section">
+            <div class="no-issues">
+                <div class="icon">✓</div>
+                <h3>未发现问题</h3>
+                <p>所有标本数据一致性检测通过</p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recommendations %}
+        <div class="section">
+            <h2>处理建议</h2>
+            <ul class="recommendations">
+                {% for rec in recommendations %}
+                <li>{{ rec }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if set_summary %}
+        <div class="section">
+            <h2>集合运算检测结果</h2>
+            <table class="issue-table">
+                <tr>
+                    <th style="width: 200px;">LIS 标本总数</th>
+                    <td>{{ set_summary.lis_total }}</td>
+                </tr>
+                <tr>
+                    <th>生物库标本总数</th>
+                    <td>{{ set_summary.biobank_total }}</td>
+                </tr>
+                <tr>
+                    <th>交集标本数（两系统共有）</th>
+                    <td>{{ set_summary.intersection }}</td>
+                </tr>
+                <tr>
+                    <th>LIS 独有标本数</th>
+                    <td>{{ set_summary.lis_only }}</td>
+                </tr>
+                <tr>
+                    <th>生物库独有标本数</th>
+                    <td><strong style="color: #dc3545;">{{ set_summary.biobank_only }}</strong></td>
+                </tr>
+            </table>
+            <p style="margin-top: 10px; color: #666; font-size: 14px;">
+                <strong>说明：</strong>生物库独有标本需核查来源、知情同意和伦理审批情况。
+            </p>
+        </div>
+        {% endif %}
+
+        {% if state_summary %}
+        <div class="section">
+            <h2>状态机检测结果</h2>
+            <table class="issue-table">
+                <tr>
+                    <th style="width: 200px;">检测标本总数</th>
+                    <td>{{ state_summary.total }}</td>
+                </tr>
+                <tr>
+                    <th>状态流转有效</th>
+                    <td style="color: #28a745;">{{ state_summary.valid }}</td>
+                </tr>
+                <tr>
+                    <th>状态流转异常</th>
+                    <td style="color: #dc3545;">{{ state_summary.invalid }}</td>
+                </tr>
+                {% if state_summary.critical > 0 %}
+                <tr>
+                    <th>严重异常</th>
+                    <td style="color: #dc3545; font-weight: bold;">{{ state_summary.critical }}</td>
+                </tr>
+                {% endif %}
+                {% if state_summary.high > 0 %}
+                <tr>
+                    <th>高风险异常</th>
+                    <td style="color: #fd7e14;">{{ state_summary.high }}</td>
+                </tr>
+                {% endif %}
+            </table>
+        </div>
+        {% endif %}
+
+        {% if time_summary %}
+        <div class="section">
+            <h2>时间序检测结果</h2>
+            <table class="issue-table">
+                <tr>
+                    <th style="width: 200px;">检测标本总数</th>
+                    <td>{{ time_summary.total }}</td>
+                </tr>
+                <tr>
+                    <th>时间序正常</th>
+                    <td style="color: #28a745;">{{ time_summary.valid }}</td>
+                </tr>
+                <tr>
+                    <th>时间序异常</th>
+                    <td style="color: #dc3545;">{{ time_summary.invalid }}</td>
+                </tr>
+                {% if time_summary.critical > 0 %}
+                <tr>
+                    <th>严重异常</th>
+                    <td style="color: #dc3545; font-weight: bold;">{{ time_summary.critical }}</td>
+                </tr>
+                {% endif %}
+                {% if time_summary.high > 0 %}
+                <tr>
+                    <th>高风险异常</th>
+                    <td style="color: #fd7e14;">{{ time_summary.high }}</td>
+                </tr>
+                {% endif %}
+            </table>
+            <p style="margin-top: 10px; color: #666; font-size: 14px;">
+                <strong>说明：</strong>时间序异常包括入库早于采集、出库早于入库、销毁早于采集等情况。
+            </p>
+        </div>
+        {% endif %}
+
+        <div class="footer">
+            科研生物库标本跨系统溯源对账工具 | 生成时间: {{ generated_time }}
+        </div>
+    </div>
+</body>
+</html>

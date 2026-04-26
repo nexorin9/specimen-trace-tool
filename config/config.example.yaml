@@ -1,0 +1,119 @@
+# 标本溯源对账工具配置示例
+# 复制此文件为 config.yaml 并根据实际情况修改
+
+# 应用信息
+app_name: "Specimen Trace Tool"
+version: "1.0.0"
+
+# 数据源配置
+data_sources:
+  # LIS（检验信息系统）数据源
+  - system_name: "LIS"
+    connection_type: "file"
+    connection_params:
+      path: "data/sample_lis_data.csv"
+    enabled: true
+    description: "检验信息系统数据源"
+
+  # 生物库管理系统数据源
+  - system_name: "Biobank"
+    connection_type: "file"
+    connection_params:
+      path: "data/sample_biobank_data.csv"
+    enabled: true
+    description: "生物库管理系统数据源"
+
+  # 科研项目管理系统数据源
+  - system_name: "Project"
+    connection_type: "file"
+    connection_params:
+      path: "data/sample_project_data.csv"
+    enabled: true
+    description: "科研项目管理系统数据源"
+
+# 数据库连接示例（注释状态）
+# - system_name: "LIS"
+#   connection_type: "database"
+#   connection_params:
+#     host: "localhost"
+#     port: 3306
+#     database: "lis_db"
+#     user: "root"
+#     password: "password"
+#   enabled: true
+#   description: "LIS 数据库连接"
+
+# API 连接示例（注释状态）
+# - system_name: "Biobank"
+#   connection_type: "api"
+#   connection_params:
+#     url: "http://biobank.example.com/api/specimens"
+#     api_key: "your-api-key"
+#     timeout: 30
+#   enabled: true
+#   description: "生物库 API 连接"
+
+# 检测规则配置
+rules:
+  # 存在性检测规则
+  - rule_name: "lis_in_biobank"
+    rule_type: "existence"
+    rule_params:
+      source_systems: ["LIS", "Biobank"]
+    enabled: true
+    severity: "high"
+    description: "检测 LIS 标本是否在生物库中存在（检验标本被带入科研库）"
+
+  - rule_name: "biobank_in_lis"
+    rule_type: "existence"
+    rule_params:
+      source_systems: ["Biobank", "LIS"]
+    enabled: true
+    severity: "high"
+    description: "检测生物库标本是否在 LIS 中存在（科研标本来源不明）"
+
+  - rule_name: "project_specimens"
+    rule_type: "existence"
+    rule_params:
+      source_systems: ["Project", "LIS", "Biobank"]
+    enabled: true
+    severity: "medium"
+    description: "检测科研项目关联的标本是否存在"
+
+  # 状态检测规则
+  - rule_name: "destroyed_in_biobank"
+    rule_type: "status"
+    rule_params: {}
+    enabled: true
+    severity: "high"
+    description: "检测已销毁标本是否在生物库中存在"
+
+  - rule_name: "status_conflict"
+    rule_type: "status"
+    rule_params: {}
+    enabled: true
+    severity: "high"
+    description: "检测标本状态矛盾"
+
+  # 时间序检测规则
+  - rule_name: "storage_before_collection"
+    rule_type: "time"
+    rule_params: {}
+    enabled: true
+    severity: "high"
+    description: "检测入库时间是否早于采样时间"
+
+  - rule_name: "withdraw_before_storage"
+    rule_type: "time"
+    rule_params: {}
+    enabled: true
+    severity: "high"
+    description: "检测出库时间是否早于入库时间"
+
+# 输出配置
+output:
+  output_dir: "./output"
+  report_format: "html"
+  include_visualization: true
+  log_level: "INFO"
+  log_file: null

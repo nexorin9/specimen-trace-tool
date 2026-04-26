@@ -1,0 +1,158 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "specimen-trace-tool"
+version = "1.0.0"
+description = "科研生物库标本跨系统溯源对账工具 - 自动交叉验证标本在 LIS、生物库、科研管理系统中的状态一致性"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+    {name = "Specimen Trace Tool Team"}
+]
+keywords = [
+    "biobank",
+    "specimen",
+    "traceability",
+    "compliance",
+    "audit",
+    "LIS",
+    "research"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Healthcare Industry",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Topic :: Utilities",
+    "Typing :: Typed"
+]
+dependencies = [
+    "pandas>=2.0.0",
+    "click>=8.0.0",
+    "jinja2>=3.0.0",
+    "matplotlib>=3.7.0",
+    "plotly>=5.0.0",
+    "openpyxl>=3.0.0",
+    "python-dotenv>=1.0.0",
+    "sqlalchemy>=2.0.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "isort>=5.12.0",
+    "mypy>=1.0.0"
+]
+
+[project.scripts]
+specimen-trace = "src.cli.main:main"
+
+[project.urls]
+Homepage = "https://github.com/example/specimen-trace-tool"
+Documentation = "https://github.com/example/specimen-trace-tool#readme"
+Repository = "https://github.com/example/specimen-trace-tool"
+Issues = "https://github.com/example/specimen-trace-tool/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "src.*"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
+
+# Black configuration
+[tool.black]
+line-length = 100
+target-version = ["py39", "py310", "py311", "py312"]
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | _build
+  | buck-out
+  | build
+  | dist
+  | data
+  | logs
+  | __pycache__
+)/
+'''
+
+# isort configuration
+[tool.isort]
+profile = "black"
+line_length = 100
+known_first_party = ["src"]
+sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
+skip = [".venv", "venv", "__pycache__", ".mypy_cache", ".pytest_cache"]
+
+# mypy configuration
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+strict_equality = true
+ignore_missing_imports = true
+exclude = [
+    "tests/",
+    "data/",
+    "logs/",
+    "venv/",
+    ".venv/"
+]
+
+# pytest configuration
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning"
+]
+
+# coverage configuration
+[tool.coverage.run]
+source = ["src"]
+omit = [
+    "tests/*",
+    "*/__pycache__/*",
+    "*/.venv/*"
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:"
+]

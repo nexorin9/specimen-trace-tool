@@ -1,0 +1,18 @@
+# Core dependencies
+pandas>=2.0.0
+click>=8.0.0
+jinja2>=3.0.0
+matplotlib>=3.7.0
+plotly>=5.0.0
+openpyxl>=3.0.0
+python-dotenv>=1.0.0
+
+# Database support (optional)
+sqlalchemy>=2.0.0
+
+# Development dependencies
+pytest>=7.0.0
+pytest-cov>=4.0.0
+black>=23.0.0
+isort>=5.12.0
+mypy>=1.0.0
